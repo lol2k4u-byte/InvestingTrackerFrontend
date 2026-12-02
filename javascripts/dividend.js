@@ -36,7 +36,7 @@ function loadElements() {
 
 function loadTitleContainer() {
     const onDelete = (dividend === null) ? null : onClickDelete;
-    elements.titleContainer.appendChild(getTitleContainer("Dividend", onDelete));
+    elements.titleContainer.appendChild(getTitleContainer("Udbytte", onDelete));
 }
 
 function loadParm() {

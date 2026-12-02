@@ -157,6 +157,7 @@ function createMenuItems(ticker, query, baseValueStats) {
   const menuItems = [
     createNavigationItem("Handel", "trade.html", query),
     createNavigationItem("Option", "option.html", query),
+    createNavigationItem("Udnyttelse", "exercise.html", query),
     createNavigationItem("Udbytte", "dividend.html", query)
   ];
 

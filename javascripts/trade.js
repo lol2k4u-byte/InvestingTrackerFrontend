@@ -43,7 +43,7 @@ function loadElements() {
 function loadTitleContainer() {
 
     const onDelete = (trade === null) ? null : onClickDelete;
-    elements.titleContainer.appendChild(getTitleContainer("Trade", onDelete));
+    elements.titleContainer.appendChild(getTitleContainer("Handel", onDelete));
 }
 
 function loadParm() {

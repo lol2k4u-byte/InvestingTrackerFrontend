@@ -2,6 +2,7 @@ import { getDateFormat } from "./global.js";
 import { createTradeCard } from "./tradeCard.js";
 import { createOptionCard } from "./optionCard.js";
 import { createDividendCard } from "./dividendCard.js";
+import { createExerciseCard } from "./exerciseCard.js";
 import { getSharedTicker } from "./tickerCache.js"
 import { getTickerEvents } from "./services/tickerApi.js";
 
@@ -37,6 +38,10 @@ async function buildEventList() {
     if (event.dividend != null) {
       const dividendCard = createDividendCard(event.dividend, ticker.currency);
       eventList.appendChild(dividendCard);
+    }
+    if (event.exercise != null) {
+      const exerciseCard = createExerciseCard(event.exercise, ticker.currency);
+      eventList.appendChild(exerciseCard);
     }
   }
 )};

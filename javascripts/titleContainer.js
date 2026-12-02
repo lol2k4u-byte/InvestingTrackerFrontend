@@ -22,8 +22,9 @@ export function getTitleContainer(title, onDelete) {
     } else {
         deleteButton.onclick = async () => {
             if (confirm("Er du sikker på, at du vil slette?")) {
-                await onDelete();
-                window.history.back();
+                if (await onDelete() !== false) {
+                    window.history.back();
+                }
             }
         };
     }

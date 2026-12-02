@@ -11,18 +11,13 @@ const elements = loadElements();
 await loadStockBrokerAccounts(elements.stockBrokerAccountIdElem, elements.messageElem);
 const parm = loadParm();
 let exchangeRateInfoElements = null;
-let exerciseExchangeRateInfoElements = null;
 const optionData = await loadForm();
 const tickerId = getTickerId();
 elements.premiumPriceCurrencyElem.addEventListener("change", optionCurrencyChanged);
-elements.strikePriceCurrencyElem.addEventListener("change", exerciseCurrencyChanged);
 elements.costsCurrencyElem.addEventListener("change", optionCurrencyChanged);
-elements.exerciseCostsCurrencyElem.addEventListener("change", exerciseCurrencyChanged);
 appendCurrencyOptions(elements.currencyDatalistElem, parm.currency);
 loadTitleContainer();
 
-
-elements.isExercisedElem.addEventListener("change", isExercisedChanged);
 
 document
     .getElementById("optionForm")
@@ -44,15 +39,9 @@ function loadElements() {
         expireDateElem: document.getElementById("expireDate"),
         costsElem: document.getElementById("costs"),
         costsCurrencyElem: document.getElementById("costsCurrency"),
-        isExercisedElem: document.getElementById("isExercised"),
-        exerciseDateElem: document.getElementById("exerciseDate"),
-        exerciseCostsElem: document.getElementById("exerciseCosts"),
-        exerciseCostsCurrencyElem: document.getElementById("exerciseCostsCurrency"),
         optionExchangeRateInfoElem: document.getElementById("optionExchangeRateInfo"),
-        exerciseExchangeRateInfoElem: document.getElementById("exerciseExchangeRateInfo"),
         messageElem: document.getElementById("message"),
-        titleContainer: document.getElementById("titleContainer"),
-        ExercisedContainer: document.getElementById("ExercisedContainer")
+        titleContainer: document.getElementById("titleContainer")
     };
 }
 
@@ -75,11 +64,6 @@ function loadParm() {
 function loadExchangeRateInfoOption() {
     const fromCurrencies = getFromCurrenciesOption();
     return loadExchangeRateInfo(elements.optionExchangeRateInfoElem, fromCurrencies);
-}
-
-function loadExchangeRateInfoExercise() {
-    const fromCurrencies = getFromCurrenciesExercise();
-    return loadExchangeRateInfo(elements.exerciseExchangeRateInfoElem, fromCurrencies);
 }
 
 function loadExchangeRateInfo(element, fromCurrencies) {
@@ -111,37 +95,8 @@ function getFromCurrenciesOption() {
     return fromCurrencies;
 }
 
-function getFromCurrenciesExercise() {
-    const fromCurrencies = [];
-
-    if (elements.strikePriceCurrencyElem.value != "") {
-        fromCurrencies.push(elements.strikePriceCurrencyElem.value);
-    }
-    if (elements.exerciseCostsCurrencyElem.value != "") {
-        fromCurrencies.push(elements.exerciseCostsCurrencyElem.value);
-    }
-
-    return fromCurrencies;
-}
-
 function optionCurrencyChanged() {
     exchangeRateInfoElements = loadExchangeRateInfoOption();
-}
-
-function exerciseCurrencyChanged() {
-    exerciseExchangeRateInfoElements = loadExchangeRateInfoExercise();
-}
-
-function isExercisedChanged() {
-    const inputs = elements.ExercisedContainer.querySelectorAll("input");
-    inputs.forEach(input => { input.required = elements.isExercisedElem.checked; });
-
-    if (elements.isExercisedElem.checked) {
-        elements.ExercisedContainer.classList.remove("displayNone");
-
-    } else {
-        elements.ExercisedContainer.classList.add("displayNone");
-    }
 }
 
 async function onClickDelete() {
@@ -174,14 +129,6 @@ async function loadForm() {
         elements.costsElem.value = optionData.option.costs;
         elements.costsCurrencyElem.value = optionData.option.costsCurrency;
         elements.stockBrokerAccountIdElem.value = optionData.option.stockBrokerAccountId;
-        elements.isExercisedElem.checked = optionData.option.isExercised;
-        if (optionData.option.isExercised) {
-            elements.exerciseDateElem.value = optionData.optionExercise.date;
-            elements.exerciseCostsElem.value = optionData.optionExercise.costs;
-            elements.exerciseCostsCurrencyElem.value = optionData.optionExercise.costsCurrency;
-            exerciseExchangeRateInfoElements = loadExchangeRateInfoForm(elements.exerciseExchangeRateInfoElem, optionData.exerciseExchangeRateInfos);
-            isExercisedChanged();
-        }
         exchangeRateInfoElements = loadExchangeRateInfoForm(elements.optionExchangeRateInfoElem, optionData.exchangeRateInfos);
         return optionData;
     } else {
@@ -223,13 +170,9 @@ async function submitOption(event) {
     const costs = getDecimal(elements.costsElem);
     const costsCurrency = getString(elements.costsCurrencyElem);
     const stockBrokerAccountId = getInt(elements.stockBrokerAccountIdElem);
-    const isExercised = elements.isExercisedElem.checked;
-    const exerciseDate = getDate(elements.exerciseDateElem);
-    const exerciseCosts = getDecimal(elements.exerciseCostsElem);
-    const exerciseCostsCurrency = getString(elements.exerciseCostsCurrencyElem);
 
-    if (isValid(stockBrokerAccountId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, isExercised, exerciseDate, exerciseCosts, exerciseCostsCurrency)) {
-        const response = await saveOption(stockBrokerAccountId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, isExercised, exerciseDate, exerciseCosts, exerciseCostsCurrency);
+    if (isValid(stockBrokerAccountId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency)) {
+        const response = await saveOption(stockBrokerAccountId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency);
         
         const accountid = getAccountId(stockBrokerAccountId);
         window.location.href = `ticker.html?tickerid=${tickerId}&accountid=${accountid}`;
@@ -238,14 +181,13 @@ async function submitOption(event) {
     }
 }
 
-async function saveOption(stockBrokerAccountId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, isExercised, exerciseDate, exerciseCosts, exerciseCostsCurrency) {
+async function saveOption(stockBrokerAccountId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency) {
     const exchangeRateInfos = getExchangeRateInfos(exchangeRateInfoElements);
-    const exerciseExchangeRateInfos = getExchangeRateInfos(exerciseExchangeRateInfoElements);
 
     if (optionData === null) {
-        return await createOption(stockBrokerAccountId, parm.tickerId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, isExercised, exerciseDate, exerciseCosts, exerciseCostsCurrency, exchangeRateInfos, exerciseExchangeRateInfos, elements.messageElem);
+        return await createOption(stockBrokerAccountId, parm.tickerId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, exchangeRateInfos, elements.messageElem);
     } else {
-        return await updateOption(optionData.option.id, stockBrokerAccountId, optionData.option.tickerId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, isExercised, exerciseDate, exerciseCosts, exerciseCostsCurrency, exchangeRateInfos, exerciseExchangeRateInfos, optionData.option.latestUpdate, elements.messageElem);
+        return await updateOption(optionData.option.id, stockBrokerAccountId, optionData.option.tickerId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, exchangeRateInfos, optionData.option.latestUpdate, elements.messageElem);
     }
 }
 
@@ -264,7 +206,7 @@ function getExchangeRateInfos(elemList) {
 }
 
 
-function isValid(stockBrokerAccountId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, isExercised, exerciseDate, exerciseCosts, exerciseCostsCurrency) {
+function isValid(stockBrokerAccountId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency) {
     if (stockBrokerAccountId === null) {
         return false;
     }
@@ -315,20 +257,6 @@ function isValid(stockBrokerAccountId, date, callPutType, longShortType, numberO
 
     if (costsCurrency === null) {
         return false;
-    }
-
-    if (isExercised) {
-        if (exerciseDate === null) {
-            return false;
-        }
-
-        if (exerciseCosts === null) {
-            return false;
-        }
-
-        if (exerciseCostsCurrency === null) {
-            return false;
-        }
     }
 
     return true;
