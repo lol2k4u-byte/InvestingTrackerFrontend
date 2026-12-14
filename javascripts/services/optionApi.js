@@ -1,6 +1,6 @@
 import { getResponseReqAuthJson } from "./apiBase.js";
 
-export async function createOption(stockBrokerAccountId, tickerId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, isExercised, exerciseDate, exerciseCosts, exerciseCostsCurrency, exchangeRateInfos, exerciseExchangeRateInfos, message) {
+export async function createOption(stockBrokerAccountId, tickerId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, exchangeRateInfos, message) {
     const obj = {
         stockBrokerAccountId: stockBrokerAccountId,
         tickerId: tickerId,
@@ -16,12 +16,7 @@ export async function createOption(stockBrokerAccountId, tickerId, date, callPut
         expireDate: expireDate,
         costs: costs,
         costsCurrency: costsCurrency,
-        isExercised: isExercised,
-        exerciseDate: exerciseDate,
-        exerciseCosts: exerciseCosts,
-        exerciseCostsCurrency: exerciseCostsCurrency,
-        exchangeRateInfos: exchangeRateInfos,
-        exerciseExchangeRateInfos: exerciseExchangeRateInfos
+        exchangeRateInfos: exchangeRateInfos
     };
 
     const endpoint = "Option/create";
@@ -30,7 +25,7 @@ export async function createOption(stockBrokerAccountId, tickerId, date, callPut
     return await getResponseReqAuthJson(endpoint, method, obj, message);
 }
 
-export async function updateOption(id, stockBrokerAccountId, tickerId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, isExercised, exerciseDate, exerciseCosts, exerciseCostsCurrency, exchangeRateInfos, exerciseExchangeRateInfos, latestUpdate, message) {
+export async function updateOption(id, stockBrokerAccountId, tickerId, date, callPutType, longShortType, numberOfContracts, numberOfSharesPerContract, premiumPrice, premiumPriceCurrency, strikePrice, strikePriceCurrency, expireDate, costs, costsCurrency, exchangeRateInfos, latestUpdate, message) {
     const obj = {
         id: id,
         stockBrokerAccountId: stockBrokerAccountId,
@@ -47,12 +42,7 @@ export async function updateOption(id, stockBrokerAccountId, tickerId, date, cal
         expireDate: expireDate,
         costs: costs,
         costsCurrency: costsCurrency,
-        isExercised: isExercised,
-        exerciseDate: exerciseDate,
-        exerciseCosts: exerciseCosts,
-        exerciseCostsCurrency: exerciseCostsCurrency,
         exchangeRateInfos: exchangeRateInfos,
-        exerciseExchangeRateInfos: exerciseExchangeRateInfos,
         latestUpdate: latestUpdate
     };
 

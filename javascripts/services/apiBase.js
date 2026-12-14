@@ -30,7 +30,10 @@ function getRequestInfo(method, token, obj, signal) {
         headers: getHeaders(token)
     };
 
-    if (obj != null) {
+    if (obj instanceof FormData) {
+        delete requestInfo.headers["Content-Type"];
+        requestInfo.body = obj;
+    } else if (obj != null) {
         requestInfo["body"] = JSON.stringify(obj)
     };
 
@@ -41,7 +44,7 @@ function getRequestInfo(method, token, obj, signal) {
     return requestInfo;
 }
 
-function getToken() {
+export function getToken() {
     return localStorage.getItem(authLocalItemKey);
 }
 

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Import – InvestingTracker</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="styles/global.css">
+    <style>
+        .dropZone {
+            padding: 18px;
+            margin-bottom: 24px;
+            border: 2px dashed #aaa;
+            border-radius: 14px;
+            background: white;
+        }
+
+        .dropZone.dragOver {
+            border-color: #555;
+            background: #e8e8e8;
+        }
+
+        .dropZone input {
+            max-width: 100%;
+        }
+
+        #selectedFile, #importResult {
+            overflow-wrap: anywhere;
+        }
+
+        #importResult {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <a href="index.html" class="mainTitle"><h1>InvestingTracker</h1></a>
+        <h2>Import af transaktioner</h2>
+
+        <form id="importForm">
+            <div class="dropZone" id="dropZone">
+                <label for="importFile">Vælg en CSV- eller XLSX-fil</label>
+                <p id="fileHint">Du kan også trække filen ind på siden. Maks. 5 MB.</p>
+                <input type="file" id="importFile" accept=".csv,.xlsx" aria-describedby="fileHint">
+                <p id="selectedFile" role="status"></p>
+            </div>
+
+            <button type="submit" class="customControl noMargin" id="importButton" disabled>Importér fil</button>
+            <div class="message" id="message" role="alert"></div>
+            <p id="importStatus" role="status"></p>
+            <details id="resultDetails" hidden>
+                <summary>Vis importsvar</summary>
+                <pre id="importResult"></pre>
+            </details>
+        </form>
+    </main>
+
+    <script type="module" src="javascripts/import.js"></script>
+</body>
+</html>
